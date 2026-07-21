@@ -1,0 +1,40 @@
+{
+  "fraguinha": {
+    "platform": "physical",
+    "role": "join",
+    "server": "a50passos",
+    "ssh_hostname": "pi.fraguinha.com"
+  },
+  "a50passos": {
+    "platform": "physical",
+    "role": "join",
+    "server": "livinvicta",
+    "ssh_hostname": "pi.a50passos.com"
+  },
+  "livinvicta": {
+    "platform": "physical",
+    "role": "join",
+    "server": "a50passos",
+    "ssh_hostname": "pi.livinvicta.com"
+  },
+  "carolion": {
+    "platform": "physical",
+    "role": "agent",
+    "server": "a50passos"
+  },
+  "cloud-1": {
+    "platform": "cloud",
+    "role": "join",
+    "server": "livinvicta"
+  },
+  "cloud-2": {
+    "platform": "cloud",
+    "role": "join",
+    "server": "livinvicta"
+  },
+  "steammachine": {
+    "platform": "steamos",
+    "role": "agent",
+    "server": "fraguinha"
+  }
+}
