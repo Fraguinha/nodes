@@ -1,0 +1,11 @@
+[Unit]
+Description=Configure CPU performance governor and GPU persistence mode
+After=local-fs.target systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/node-performance.py
+
+[Install]
+WantedBy=multi-user.target
