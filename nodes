@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+import sys
+
+from lib.commands import down_command, flash_command, secrets_command, steamos_command, sync_command, up_command
+from lib.common import die, prompt
+
+USAGE = """Usage: nodes [command] [options]
+
+Run without a command for the guided workflow.
+
+Commands:
+  provision [physical|cloud|steamos]  Provision a node
+  remove                              Drain and delete a cloud node
+  sync [--yes] HOSTNAME...            Re-provision existing nodes, one at a time
+  secrets HOSTNAME                    Create the 1Password Connect bootstrap secrets through a server
+  help                                Show this help
+"""
+
+
+def provision_command(arguments):
+    target = arguments[0] if arguments else ""
+    if target in ("--help", "-h"):
+        print("""Usage: nodes provision [physical|cloud|steamos] [options]
+
+Choose a target interactively or use:
+  nodes provision physical --help
+  nodes provision cloud --help
+  nodes provision steamos --help""")
+        return
+    if target in ("physical", "cloud", "steamos"):
+        arguments = arguments[1:]
+    elif target and not target.startswith("--"):
+        die("target must be 'physical', 'cloud' or 'steamos'")
+    else:
+        target = prompt("Target (physical/cloud/steamos): ")
+    if target == "physical":
+        flash_command(arguments)
+    elif target == "cloud":
+        up_command(arguments)
+    elif target == "steamos":
+        steamos_command(arguments)
+    else:
+        die("target must be 'physical', 'cloud' or 'steamos'")
+
+
+def main(arguments):
+    if not arguments:
+        print("""What would you like to do?
+
+  1) Provision a physical node
+  2) Provision a cloud node
+  3) Provision a SteamOS node
+  4) Remove a cloud node
+  5) Sync existing nodes""")
+        choice = prompt("Select [1-5]: ")
+        if choice in ("1", "2", "3"):
+            arguments = ["provision", {"1": "physical", "2": "cloud", "3": "steamos"}[choice]]
+        elif choice == "4":
+            arguments = ["remove"]
+        elif choice == "5":
+            arguments = ["sync", *prompt("Hostnames: ").split()]
+        else:
+            die("invalid selection")
+    command, arguments = arguments[0], arguments[1:]
+    if command == "provision":
+        provision_command(arguments)
+    elif command in ("remove", "down"):
+        down_command(arguments)
+    elif command == "sync":
+        sync_command(arguments)
+    elif command == "secrets":
+        secrets_command(arguments)
+    elif command in ("help", "--help", "-h"):
+        print(USAGE, end="")
+    else:
+        print(USAGE, end="", file=sys.stderr)
+        die("unknown command '" + command + "'")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except KeyboardInterrupt:
+        raise SystemExit(130)
